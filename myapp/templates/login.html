@@ -1,0 +1,104 @@
+{% extends "index.html" %}
+{% load static %}
+{% block content %}
+{% load socialaccount %}
+<div class="form-box">
+
+    <h2>Login</h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input type="text" name="username" placeholder="Enter Username" required>
+
+        <div style="position:relative;">
+
+            <input
+                type="password"
+                name="password"
+                id="login_password"
+                placeholder="Enter Password"
+                required
+            >
+
+            <span
+                onclick="togglePassword('login_password', this)"
+                style="
+                    position:absolute;
+                    right:15px;
+                    top:14px;
+                    cursor:pointer;
+                    user-select:none;
+                "
+            >
+                👁
+            </span>
+
+        </div>
+
+        {% for message in messages %}
+        <p style="
+            color:red;
+            text-align:center;
+            margin-top:15px;
+            font-size:14px;
+        ">
+            {{ message }}
+        </p>
+        {% endfor %}
+
+        <button type="submit">Login</button>
+
+    </form>
+    <a href="{% provider_login_url 'google' %}"
+   style="
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      width:100%;
+      padding:12px;
+      margin-top:15px;
+      border:1px solid #dadce0;
+      border-radius:4px;
+      background:#fff;
+      color:#3c4043;
+      font-size:15px;
+      font-weight:500;
+      text-decoration:none;
+      font-family:Arial, sans-serif;
+   ">
+
+    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+         style="width:20px; height:20px;">
+
+    <span>Sign in with Google</span>
+</a>
+
+    <p>
+        Don't have an account?
+        <a href="{% url 'register' %}">Register</a>
+    </p>
+
+</div>
+
+<script>
+
+function togglePassword(id, element){
+
+    let input = document.getElementById(id);
+
+    if(input.type === "password"){
+        input.type = "text";
+        element.innerHTML = "🙈";
+    }
+    else{
+        input.type = "password";
+        element.innerHTML = "👁";
+    }
+}
+
+</script>
+
+{% endblock %}
