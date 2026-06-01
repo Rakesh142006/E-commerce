@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login, logout
+# from django.contrib.auth.models import User
+# from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 import re
 from .models import *
@@ -9,7 +9,7 @@ from .models import *
 
 def index(request):      
     if 'email' in request.session:
-        uid=register_page.objects.get(email=request.session['email'])  
+        uid=register.objects.get(email=request.session['email'])  
         data = Departments.objects.all()
         products = Product.objects.all()
     
@@ -21,11 +21,10 @@ def index(request):
         }
         return render(request,'index.html',context)
     else:
-        return render(request,'login.html')
+        return redirect('login')
 
 
 def register_page(request):
-
     if request.method == "POST":
 
         username = request.POST['username']
@@ -42,11 +41,11 @@ def register_page(request):
             messages.error(request, "Passwords do not match")
             return render(request, 'register.html', context)
 
-        elif User.objects.filter(username=username).exists():
+        elif register.objects.filter(username=username).exists():
             messages.error(request, "Username already exists")
             return render(request, 'register.html', context)
 
-        elif User.objects.filter(email=email).exists():
+        elif register.objects.filter(email=email).exists():
             messages.error(request, "Email already exists")
             return render(request, 'register.html', context)
 
@@ -70,10 +69,11 @@ def register_page(request):
             messages.error(request, "Password must contain one special character")
             return render(request, 'register.html', context)
 
-        User.objects.create_user(
+        register.objects.create(
             username=username,
             email=email,
-            password=password
+            password=password,
+            confirm_password=confirm_password
         )
 
         messages.success(request, "Account created successfully")
@@ -101,28 +101,20 @@ def login_page(request):
 
         # AUTHENTICATE USER
 
-        user = authenticate(
-            request,
+        user = register.objects.filter(
             username=username,
             password=password
-        )
+        ).first()
 
         # LOGIN SUCCESS
-
-        if user is not None:
-
-            login(request, user)
+        if user:
+            request.session['email'] = user.email
+            request.session['username'] = user.username
 
             messages.success(request, "Login Successful")
-
             return redirect('index')
-
-        # INVALID LOGIN
-
         else:
-
             messages.error(request, "Invalid Username or Password")
-
             return render(request, 'login.html', context)
 
     return render(request, 'login.html')
@@ -130,8 +122,7 @@ def login_page(request):
 
 # LOGOUT
 def logout_page(request):
-
-    logout(request)
+    request.session.flush()
     return redirect('login')
 
 def blog(request):
@@ -195,7 +186,7 @@ def detail(request,id):
 #     return render(request, 'shop-grid.html',contaxt)
 def shop_grid(request):
     if 'email' in request.session:
-        uid=register_page.objects.get(email=request.session['email'])      
+        uid=register.objects.get(email=request.session['email'])      
         data = Departments.objects.all()
         products = Product.objects.all()
         cf = color_filter.objects.all()

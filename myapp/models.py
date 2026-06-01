@@ -36,3 +36,13 @@ class Product(models.Model):
     def __str__(self):
         return self.name
     
+
+class register(models.Model):
+    username = models.CharField(max_length=100)
+    email = models.EmailField()
+    password = models.CharField(max_length=8)
+    confirm_password = models.CharField(max_length=8)
+
+    def __str__(self):
+        return self.username
+        
