@@ -54,9 +54,11 @@ AUTHENTICATION_BACKENDS = [
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
-LOGIN_REDIRECT_URL = '/'
+LOGIN_REDIRECT_URL = '/google-success/'
+ACCOUNT_LOGIN_REDIRECT_URL = '/google-success/'
 LOGOUT_REDIRECT_URL = '/login/'
 SOCIALACCOUNT_LOGIN_ON_GET = True
+
 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {

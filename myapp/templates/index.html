@@ -161,7 +161,9 @@
                 <div class="header__top__right__auth">
 
     {% if request.session.email %}
-
+      <span>
+        Welcome , {{ request.session.username }}
+      </span>
         <a href="{% url 'logout' %}">
             <i class="fa fa-sign-out"></i> Logout
         </a>
@@ -169,6 +171,7 @@
     {% else %}
 
         <a href="{% url 'login' %}">
+          <i class="fa fa-user"></i> Register
             <i class="fa fa-user"></i> Login
         </a>
 

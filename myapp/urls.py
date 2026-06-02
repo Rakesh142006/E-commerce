@@ -23,7 +23,7 @@ urlpatterns = [
     path('register/', views.register_page, name='register'),
 
     path('login/', views.login_page, name='login'),
-
+    path('google-success/', views.google_success, name='google_success'),
     path('logout/', views.logout_page, name='logout'),
     path('blog/', views.blog, name='blog'),
     path('blog-details/', views.blog_details, name='blog_details'),

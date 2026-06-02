@@ -4,12 +4,18 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 import re
 from .models import *
+from django.core.paginator import Paginator
 # Create your views here.
 
+def google_success(request):
+    request.session['email'] = request.user.email
+    request.session['username'] = request.user.username
+    return redirect('index')
 
-def index(request):      
+def index(request): 
+    print(request.session.items())     
     if 'email' in request.session:
-        uid=register.objects.get(email=request.session['email'])  
+        uid=register.objects.filter(email=request.session['email']).first()  
         data = Departments.objects.all()
         products = Product.objects.all()
     
@@ -25,99 +31,57 @@ def index(request):
 
 
 def register_page(request):
-    if request.method == "POST":
 
-        username = request.POST['username']
-        email = request.POST['email']
-        password = request.POST['password']
-        confirm_password = request.POST['confirm_password']
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        confirm_password = request.POST.get('confirm_password') 
 
-        context = {
-            "username": username,
-            "email": email,
-        }
+        un = register.objects.filter(username=username)
+        em= register.objects.filter(email=email)
 
-        if password != confirm_password:
-            messages.error(request, "Passwords do not match")
-            return render(request, 'register.html', context)
+        if confirm_password != password :
+            messages.error(request,"Password and confirm_password do not match ")
+            return redirect('register_page')
+        
+        if un :
+            messages.error(request,"Username already exist")
+            return redirect('register_page')
+        
+        if em:
+            messages.error(request,'Email already exist')
+            return redirect('register_page')
+        
+        register.objects.create(username=username,email=email,password=password)
+        messages.success(request,"Register Successfully")
+        return redirect('login_page')
+    
+    return render(request,'register.html')
 
-        elif register.objects.filter(username=username).exists():
-            messages.error(request, "Username already exists")
-            return render(request, 'register.html', context)
-
-        elif register.objects.filter(email=email).exists():
-            messages.error(request, "Email already exists")
-            return render(request, 'register.html', context)
-
-        elif len(password) < 8:
-            messages.error(request, "Password must be at least 8 characters")
-            return render(request, 'register.html', context)
-
-        elif not re.search(r"[A-Z]", password):
-            messages.error(request, "Password must contain one uppercase letter")
-            return render(request, 'register.html', context)
-
-        elif not re.search(r"[a-z]", password):
-            messages.error(request, "Password must contain one lowercase letter")
-            return render(request, 'register.html', context)
-
-        elif not re.search(r"[0-9]", password):
-            messages.error(request, "Password must contain one number")
-            return render(request, 'register.html', context)
-
-        elif not re.search(r"[!@#$%^&*()_+=]", password):
-            messages.error(request, "Password must contain one special character")
-            return render(request, 'register.html', context)
-
-        register.objects.create(
-            username=username,
-            email=email,
-            password=password,
-            confirm_password=confirm_password
-        )
-
-        messages.success(request, "Account created successfully")
-        return redirect('login')
-
-    return render(request, 'register.html')
 
 # LOGIN
 def login_page(request):
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
 
-    if request.method == "POST":
+        user = register.objects.filter(username=username,password=password).first()
 
-        username = request.POST['username']
-        password = request.POST['password']
-
-        context = {
-            "username": username
-        }
-
-        # CHECK EMPTY
-
-        if username == "" or password == "":
-            messages.error(request, "All fields are required")
-            return render(request, 'login.html', context)
-
-        # AUTHENTICATE USER
-
-        user = register.objects.filter(
-            username=username,
-            password=password
-        ).first()
-
-        # LOGIN SUCCESS
+        if username == "" and password == "":
+            messages.error(request,"All feilds are required ")
+            return redirect('login_page')
+        
         if user:
             request.session['email'] = user.email
-            request.session['username'] = user.username
-
+            request.session['username'] = user.username 
             messages.success(request, "Login Successful")
             return redirect('index')
         else:
             messages.error(request, "Invalid Username or Password")
-            return render(request, 'login.html', context)
+            return render(request, 'login.html')
+    return render(request,'login.html')
 
-    return render(request, 'login.html')
 
 
 # LOGOUT
@@ -155,38 +119,23 @@ def shop_details(request):
 
 
 def detail(request,id):
+    data = Departments.objects.all()
     products = Product.objects.all()
     pid = Product.objects.get(id=id)
     context={
         "products":products,
         "pid":pid,
+        "data":data,
     }
 
     return render(request,'shop-details.html',context)
 
-# def shop_grid(request):
-#     data = Departments.objects.all()
-#     pid=Product.objects.all()
-#     category_id = request.GET.get('category')
-#     cf = color_filter.objects.all()
-#     pr_size=Size.objects.all()
 
-#     if category_id :
-#         pid = Product.objects.filter(department_id = category_id)
-#     else:
-#         pid = Product.objects.all()
-
-#     contaxt={
-#         "data":data,
-#         "pid":pid,
-#         "category_id":category_id,
-#         "cf":cf,
-#         "pr_size":pr_size,
-#     }
-#     return render(request, 'shop-grid.html',contaxt)
 def shop_grid(request):
     if 'email' in request.session:
-        uid=register.objects.get(email=request.session['email'])      
+        uid = register.objects.filter(
+            email=request.session.get('email')
+        ).first()
         data = Departments.objects.all()
         products = Product.objects.all()
         cf = color_filter.objects.all()
@@ -208,7 +157,16 @@ def shop_grid(request):
                 price__gte=min_price[1:],
                 price__lte=max_price[1:]
             )
-
+        
+        paginator = Paginator(products,6)
+        page_number = request.GET.get("page",1)
+        try:
+            page_number = int(page_number)
+        except ValueError:
+            page_number = 1 
+        products = paginator.get_page(page_number)
+        show_page=paginator.get_elided_page_range(page_number,on_each_side=1,on_ends=1)
+        
         context = {
             "data": data,
             "products": products,
@@ -217,6 +175,9 @@ def shop_grid(request):
             "category_id": category_id,
             "min_price":min_price,
             "max_price":max_price,
+            "paginator":paginator,
+            "show_page":show_page,
+            "page_number":page_number
         }
 
         return render(request, "shop-grid.html", context)
