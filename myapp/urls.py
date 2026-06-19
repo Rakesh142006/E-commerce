@@ -30,12 +30,40 @@ urlpatterns = [
     path('checkout/', views.checkout, name='checkout'),
     path('contact/', views.contact, name='contact'),
     path('main/', views.main, name='main'),
-    path('shop-details/', views.shop_details, name='shop_details'),
-    path('detail<int:id>/', views.detail, name='detail'),
 
+    path('shop-details/', views.shop_details, name='shop_details'),
+    path('detail/<int:id>/', views.detail, name='detail'),
+    
+    path('Add_to_cart/<int:id>/', views.Add_to_cart, name='Add_to_cart'),
+
+    path('plus_item/<int:id>/', views.plus_item, name='plus_item'),
+
+    path('minus_item/<int:id>/', views.minus_item, name='minus_item'),
+    path('delete_item/<int:id>/', views.delete_item, name='delete_item'),
     path('shop-grid/', views.shop_grid, name='shop_grid'),
     path('color-filter/', views.color_filter_view, name='color_filter_view'),
     path('size-filter/', views.size_filter_view, name='size_filter_view'),
     path('shoping-cart/', views.shoping_cart, name='shoping_cart'),
+    
+    
+    
+    path('my_order/', views.my_order, name='my_order'),
+    
+    
+    path('order_detail/<int:id>/', views.order_detail, name='order_detail'),
+    
+    path('wishlist/<int:id>/', views.wishlist, name='wishlist'),   
+
+    path("wishlist/toggle/", views.toggle_wishlist_ajax, name="toggle_wishlist_ajax"),    
+    path('wishlist-page/', views.wishlist_page, name='wishlist_page'),
+
+
+    path("forgot-password/", views.forgot_password, name="forgot_password"),
+    path("reset-password/<uuid:token>/", views.reset_password, name="reset_password"),
+    path('change-password/', views.change_password, name='change_password'),
+
+    path('profile/', views.profile, name='profile'),
+    path('update-profile/', views.update_profile, name='update_profile'),
+
 
 ]

@@ -1,0 +1,191 @@
+{% extends "index.html" %}
+{% load static %}
+
+{% block content %}
+
+
+
+
+<section class="hero hero-normal">
+  <div class="container">
+    <div class="row">
+
+      <div class="col-lg-3">
+        <div class="hero__categories">
+          <div class="hero__categories__all">
+            <i class="fa fa-bars"></i>
+            <span>All departments</span>
+          </div>
+
+          <ul>
+            {% for i in data %}
+            <li>
+              <a href="{% url 'shop_grid' %}?category={{ i.id }}">
+                {{ i.name }}
+              </a>
+            </li>
+            {% empty %}
+            <li><a href="#">No departments found</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-9">
+        <div class="hero__search">
+          <div class="hero__search__form">
+            <form action="{% url 'shop_grid' %}" method="GET">
+              <input type="text" name="q" placeholder="What do you need?" />
+              <button type="submit" class="site-btn">SEARCH</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="breadcrumb-section set-bg"
+         data-setbg="{% static 'img/breadcrumb.jpg' %}">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12 text-center">
+        <div class="breadcrumb__text">
+          <h2>Order Details</h2>
+          <div class="breadcrumb__option">
+            <a href="{% url 'index' %}">Home</a>
+            <span>Order Details</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="checkout spad">
+    <div class="container">
+
+        <div class="row">
+
+            <div class="col-lg-4">
+
+                <div class="card p-3">
+
+                    <h4>Customer Details</h4>
+                    <hr>
+
+                    <p>
+                        <strong>Name:</strong>
+                        {{ order.first_name }}
+                        {{ order.last_name }}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        {{ order.email }}
+                    </p>
+
+                    <p>
+                        <strong>Phone:</strong>
+                        {{ order.phone }}
+                    </p>
+
+                    <p>
+                        <strong>Address:</strong>
+                        {{ order.address }}
+                    </p>
+
+                    <p>
+                        <strong>City:</strong>
+                        {{ order.city }}
+                    </p>
+
+                    <p>
+                        <strong>Order Date:</strong>
+                        {{ order.created_at|date:"d M Y H:i" }}
+                    </p>
+
+                    <p>
+                        <strong>Total Amount:</strong>
+                        ₹{{ order.total_amount }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-8">
+
+                <div class="card p-3">
+
+                    <h4>Ordered Products</h4>
+
+                    <table class="table table-bordered">
+
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in items %}
+
+                            <tr>
+
+                                <td width="120">
+                                    <img src="{{ item.product.image.url }}"
+                                         width="80">
+                                </td>
+
+                                <td>
+                                    {{ item.product.name }}
+                                </td>
+
+                                <td>
+                                    ₹{{ item.price }}
+                                </td>
+
+                                <td>
+                                    {{ item.quantity }}
+                                </td>
+
+                                <td>
+                                    ₹{% widthratio item.price 1 item.quantity %}
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                    <div class="text-right mt-3">
+
+                        <h4>
+                            Grand Total :
+                            ₹{{ order.total_amount }}
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

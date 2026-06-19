@@ -58,7 +58,7 @@
                         <div class="breadcrumb__option">
                             <a href="{% url 'index' %}">Home</a>
                             <a href="{% url 'index' %}">Vegetables</a>
-                            <span>Vegetable’s Package</span>
+                            <span>{{pid.name}}</span>
                         </div>
                     </div>
                 </div>
@@ -68,6 +68,7 @@
     <!-- Breadcrumb Section End -->
 
     <!-- Product Details Section Begin -->
+
     <section class="product-details spad">
         <div class="container">
             <div class="row">
@@ -102,15 +103,34 @@
                         </div>
                         <div class="product__details__price">{{pid.price}}</div>
                         <p>{{pid.description}}</p>
+                        {% if cart_item %}
+                        
+                        
+                        
                         <div class="product__details__quantity">
                             <div class="quantity">
-                                <div class="pro-qty">
-                                    <input type="text" value="1">
-                                </div>
+                                    <a href="{% url 'minus_item' cart_item.id %}">
+                    <strong>-</strong>
+                  </a>
+
+                  <span style="padding: 0 15px"> {{ cart_item.quantity }} </span>
+
+                  <a href="{% url 'plus_item' cart_item.id %}">
+                    <strong>+</strong>
+                  </a>
                             </div>
                         </div>
-                        <a href="#" class="primary-btn">ADD TO CARD</a>
-                        <a href="#" class="heart-icon"><span class="icon_heart_alt"></span></a>
+                        {% else %}
+                        <a href="{% url 'Add_to_cart' pid.id %}" class="primary-btn">ADD TO CARD</a>
+                        {% endif %}
+
+                
+<a href="#" class="wishlist-btn" data-product-id="{{ pid.id }}">
+  <i class="fa fa-heart wishlist-icon"
+     style="{% if pid.id in wish_li %}color:red;{% endif %}">
+  </i>
+</a>
+
                         <ul>
                             <li><b>Availability</b> <span>In Stock</span></li>
                             <li><b>Shipping</b> <span>01 day shipping. <samp>Free pickup today</samp></span></li>
@@ -286,4 +306,47 @@
         </div>
     </section>
     <!-- Related Product Section End -->
+    <script>
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  const csrftoken = getCookie('csrftoken');
+  const toggleWishlistUrl = "{% url 'toggle_wishlist_ajax' %}";
+
+  document.addEventListener('click', function (e) {
+    const wishlistBtn = e.target.closest('.wishlist-btn');
+    if (!wishlistBtn) return;
+    e.preventDefault();
+
+    const productId = wishlistBtn.dataset.productId;
+    const icon = wishlistBtn.querySelector('.wishlist-icon');
+
+    fetch(toggleWishlistUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-CSRFToken': csrftoken
+      },
+      body: `product_id=${productId}`
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === 'success') {
+        icon.style.color = data.in_wishlist ? 'red' : '';
+      }
+    });
+  });
+</script>
 {% endblock  %}

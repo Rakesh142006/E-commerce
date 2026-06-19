@@ -102,8 +102,8 @@
           <li>
             <a href="#">Pages</a>
             <ul class="header__menu__dropdown">
-              <li><a href="{% url 'shop_details' %}">Shop Details</a></li>
-              <li><a href="{% url 'shoping_cart' %}">Shoping Cart</a></li>
+              <li><a href="{% url 'shop_details'  %}">Shop Details</a></li>
+              <li><a href="{% url 'shoping_cart'  %}">Shoping Cart</a></li>
               <li><a href="{% url 'checkout' %}">Check Out</a></li>
               <li><a href="{% url 'blog_details' %}">Blog Details</a></li>
             </ul>
@@ -162,16 +162,17 @@
 
     {% if request.session.email %}
       <span>
-        Welcome , {{ request.session.username }}
+    <a href="{% url 'profile' %}">
+      Welcome , {{ request.session.username }}
+    </a>
       </span>
         <a href="{% url 'logout' %}">
             <i class="fa fa-sign-out"></i> Logout
         </a>
 
     {% else %}
-
-        <a href="{% url 'login' %}">
-          <i class="fa fa-user"></i> Register
+<a href="{% url 'register' %}"> <i class="fa fa-user"></i>Register</a>
+<a href="{% url 'login' %}">
             <i class="fa fa-user"></i> Login
         </a>
 
@@ -204,11 +205,17 @@
                       <a href="{% url 'shop_details' %} ">Shop Details</a>
                     </li>
                     <li>
-                      <a href="{% url 'shoping_cart' %} ">Shoping Cart</a>
+                      <a href="{% url 'shoping_cart' %}">Shoping Cart</a>
                     </li>
                     <li><a href="{% url 'checkout' %} ">Check Out</a></li>
                     <li>
                       <a href="{% url 'blog_details' %} ">Blog Details</a>
+                    </li>
+                    <li>
+                      <a href="{% url 'wishlist_page' %} ">Wishlist</a>
+                    </li>
+                    <li>
+                      <a href="{% url 'my_order' %}">My Order</a>
                     </li>
                   </ul>
                 </li>
@@ -221,15 +228,15 @@
             <div class="header__cart">
               <ul>
                 <li>
-                  <a href="#"><i class="fa fa-heart"></i> <span>1</span></a>
+                  <a href="{% url 'wishlist_page' %}"><i class="fa fa-heart"></i> <span>{{total_wishlist}}</span></a>
                 </li>
                 <li>
-                  <a href="#"
-                    ><i class="fa fa-shopping-bag"></i> <span>3</span></a
+                  <a href="{% url 'shoping_cart' %}"
+                  ><i class="fa fa-shopping-bag"></i> <span>{{total_item}}</span></a
                   >
                 </li>
               </ul>
-              <div class="header__cart__price">item: <span>$150.00</span></div>
+              <div class="header__cart__price">Item : <span> ₹ {{total_price}}</span></div>
             </div>
           </div>
         </div>
@@ -304,14 +311,14 @@
       <div class="container">
         <div class="row">
           <div class="categories__slider owl-carousel">
-            {% for i in data %}
+            {% for i in products %}
 
             <div class="col-lg-3">
               <div
                 class="categories__item set-bg"
-                data-setbg="static/img/categories/cat-1.jpg"
+                data-setbg="{{i.image.url}}"
               >
-                <h5><a href="{% url 'shop_grid' %}?category={{ i.id }}">{{i.name}}</a></h5>
+                <h5><a href="{% url 'detail' i.id %}?category={{ i.id }}">{{i.name}}</a></h5>
               </div>
             </div>
             {% endfor %}
@@ -350,13 +357,17 @@
               >
                 <ul class="featured__item__pic__hover">
                   <li>
-                    <a href="#"><i class="fa fa-heart"></i></a>
+                    <a href="#" class="wishlist-btn" data-product-id="{{ i.id }}">
+                      <i class="fa fa-heart wishlist-icon"
+                        style="{% if i.id in wish_li %}color:red;{% endif %}">
+                      </i>
+                    </a>
                   </li>
                   <li>
-                    <a href="#"><i class="fa fa-retweet"></i></a>
+                    <a href="{% url 'detail' i.id %}"><i class="fa fa-retweet"></i></a>
                   </li>
                   <li>
-                    <a href="#"><i class="fa fa-shopping-cart"></i></a>
+                    <a href="{% url 'Add_to_cart' i.id %}"><i class="fa fa-shopping-cart"></i></a>
                   </li>
                 </ul>
               </div>
@@ -751,6 +762,49 @@
     <!-- Footer Section End -->
 
     <!-- Js Plugins -->
+    <script>
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  const csrftoken = getCookie('csrftoken');
+  const toggleWishlistUrl = "{% url 'toggle_wishlist_ajax' %}";
+
+  document.addEventListener('click', function (e) {
+    const wishlistBtn = e.target.closest('.wishlist-btn');
+    if (!wishlistBtn) return;
+    e.preventDefault();
+
+    const productId = wishlistBtn.dataset.productId;
+    const icon = wishlistBtn.querySelector('.wishlist-icon');
+
+    fetch(toggleWishlistUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-CSRFToken': csrftoken
+      },
+      body: `product_id=${productId}`
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === 'success') {
+        icon.style.color = data.in_wishlist ? 'red' : '';
+      }
+    });
+  });
+</script>
     <script src="{% static 'js/jquery-3.3.1.min.js' %}"></script>
     <script src="{% static 'js/bootstrap.min.js' %}"></script>
     <script src="{% static 'js/jquery.nice-select.min.js' %}"></script>
